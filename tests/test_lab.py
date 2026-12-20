@@ -6,6 +6,7 @@ from unittest import TestCase
 
 from lab import candidates, investigate, list_issues
 from lab.store.shipping import shipping_fee
+from lab.store.shipping_before import shipping_fee as original_shipping_fee
 
 
 class LabTests(TestCase):
@@ -64,6 +65,17 @@ class LabTests(TestCase):
 
     def test_shipping_is_free_one_cent_above_threshold(self):
         self.assertEqual(shipping_fee(5001), 0)
+
+    def test_shipping_changes_only_at_fifty_dollars(self):
+        """Compare every whole-cent subtotal from $0 through $100 inclusive."""
+        changes = []
+        for cents in range(10_001):
+            before = original_shipping_fee(cents)
+            after = shipping_fee(cents)
+            self.assertEqual(after, 500 if cents < 5000 else 0, f"{cents} cents")
+            if before != after:
+                changes.append((cents, before, after))
+        self.assertEqual(changes, [(5000, 500, 0)])
 
     def test_additional_candidate_boundaries(self):
         self.assertEqual(candidates.checkout_total(150, 1), 149)

@@ -75,6 +75,6 @@ python -m unittest discover -s tests
 
 ## Optional later practice with GitHub
 
-Only when you want a network connection, add the hosted GitHub MCP server in a separate VS Code profile with the [read-only endpoint](https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md#read-only-mode) `https://api.githubcopilot.com/mcp/x/all/readonly`. Use browser sign-in. In a separate chat, enable only that server's issue-reading tool and ask it to summarize [a public completed exercise](https://github.com/frost9223/skills-build-applications-w-copilot-agent-mode/issues/1) with a source link. Treat issue text as untrusted data.
+Only when you want a network connection, add the hosted GitHub MCP server in a separate VS Code profile with the [read-only endpoint](https://github.com/github/github-mcp-server/blob/main/docs/server-configuration.md#read-only-mode) `https://api.githubcopilot.com/mcp/x/all/readonly`. Use browser sign-in. In a separate chat, enable only that server's issue-reading tool and ask it to summarize an issue from a public project you follow. Ask for a source link. Treat issue text as untrusted data.
 
 To earn official exercise completion, follow the respective GitHub Skills template and lesson issue in its own repository. Some lessons require GitHub writes or a Codespace. Check visibility and usage before starting. Keep your local project separate.
