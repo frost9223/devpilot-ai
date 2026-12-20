@@ -55,6 +55,15 @@ class LabTests(TestCase):
             with self.subTest(unknown=unknown), self.assertRaises(KeyError):
                 investigate(unknown)
 
+    def test_shipping_fee_one_cent_below_threshold(self):
+        self.assertEqual(candidates.shipping_fee(4999), 500)
+
+    def test_shipping_is_free_at_threshold(self):
+        self.assertEqual(candidates.shipping_fee(5000), 0)
+
+    def test_shipping_is_free_one_cent_above_threshold(self):
+        self.assertEqual(candidates.shipping_fee(5001), 0)
+
     def test_additional_candidate_boundaries(self):
         self.assertEqual(candidates.checkout_total(150, 1), 149)
         self.assertEqual(candidates.cart_count((0, 8, 2)), 10)
