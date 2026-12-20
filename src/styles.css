@@ -1379,3 +1379,80 @@ textarea {
     padding-left: 0;
   }
 }
+
+.practice h2 span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 9px;
+  color: var(--purple);
+  background: #efebff;
+  font-size: 14px;
+}
+.practice .sample {
+  padding: 15px;
+  background: #f6f4ff;
+  border: 1px solid #e5dffc;
+  border-radius: 10px;
+  color: #403765;
+  max-width: 76ch;
+  line-height: 1.6;
+  user-select: all;
+  -webkit-user-select: all;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.practice label {
+  font-weight: 570;
+}
+.practice textarea {
+  font:
+    420 16px/1.45 'Inter Variable',
+    sans-serif;
+  margin-bottom: 10px;
+  max-width: 64ch;
+  field-sizing: content;
+  min-height: 100px;
+}
+.practice .btn,
+.practice .link,
+.practice summary {
+  min-height: 44px;
+  font-size: 13.5px;
+}
+.practice .btn.sm {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  padding: 0 14px;
+}
+.practice .btn.sm:hover:not(:disabled) {
+  background: var(--purple);
+}
+.practice .promptActions {
+  margin: 12px 0 9px;
+  gap: 4px 16px;
+}
+.practice small {
+  display: block;
+  max-width: 77ch;
+}
+.practice summary,
+.desktopTips summary {
+  color: var(--purple);
+  cursor: pointer;
+  font-weight: 560;
+  line-height: 44px;
+}
+.practice details {
+  margin-top: 8px;
+}
+.desktopTips summary {
+  padding: 4px 18px;
+}
+.desktopTips .panel {
+  border: 0;
+  border-radius: 0;
+}

@@ -366,14 +366,28 @@ export function Detail({
           <CopilotIcon />
           Try it in Copilot
         </h2>
-        <p>
-          With the local MCP server enabled, run this in VS Code Chat. Compare Copilot’s explanation
-          with the test results.
-        </p>
-        <div className="command row apart">
-          <code>/investigate {issue.number}</code>
-          <CopyButton compact value={'/investigate ' + issue.number} label="Copy Copilot command" />
-        </div>
+        {issue.number === 125 ? (
+          <p>
+            Open Challenge 2 to write a prompt and compare two replies in GitHub Copilot on your
+            phone.
+          </p>
+        ) : (
+          <>
+            {' '}
+            <p>
+              With the local MCP server enabled, run this in VS Code Chat. Compare Copilot’s
+              explanation with the test results.
+            </p>
+            <div className="command row apart">
+              <code>/investigate {issue.number}</code>
+              <CopyButton
+                compact
+                value={'/investigate ' + issue.number}
+                label="Copy Copilot command"
+              />
+            </div>
+          </>
+        )}
         <button
           className="link"
           onClick={() =>

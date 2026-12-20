@@ -1,3 +1,4 @@
+import { PromptPractice } from './PromptPractice'
 import { useState } from 'react'
 import {
   ArrowRight,
@@ -151,8 +152,10 @@ interface Props {
   progress: Progress
   solve: () => void
   checked: (data: Response) => void
+  editInstruction: (instruction: string) => void
+  saveReport: (report: Report) => void
 }
-export function Lesson({ number, progress, solve, checked }: Props) {
+export function Lesson({ number, progress, solve, checked, editInstruction, saveReport }: Props) {
   const lesson = lessons[number - 1]
   const [answer, setAnswer] = useState<number | null>(null)
   const [running, setRunning] = useState(false)
@@ -172,79 +175,93 @@ export function Lesson({ number, progress, solve, checked }: Props) {
       setRunning(false)
     }
   }
+  const desktopTask = (
+    <section className="panel spaced">
+      <h2 className="row">
+        <lesson.icon />
+        Your task
+      </h2>
+      <p>{lesson.task}</p>
+      <ol>
+        {lesson.instructions.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ol>
+      <div className="row wrap">
+        {number === 1 && (
+          <button className="btn primary" onClick={check} disabled={running}>
+            {running ? <LoaderCircle className="spin" /> : <Play />}
+            {running ? 'Calling MCP tools…' : connection ? 'Run MCP check again' : 'Run MCP check'}
+          </button>
+        )}
+        {number !== 2 && (number !== 1 || connection) && (
+          <a
+            className={'btn ' + (number !== 1 ? 'primary' : '')}
+            href={'#/' + (report ? 'investigations/' : 'issues/') + lesson.issue}
+          >
+            {report ? 'View report' : 'Open issue'} #{lesson.issue}
+            <ArrowRight />
+          </a>
+        )}
+      </div>
+      {error && (
+        <p className="red" role="alert">
+          {error}
+        </p>
+      )}
+      {number === 1 && connection && report && (
+        <div className="notice">
+          <h3 className="row green">
+            <CheckCircle2 />
+            Local MCP check passed
+          </h3>
+          <p>
+            {connection.server} · protocol {connection.protocol}
+          </p>
+          <code>{connection.tools.join(' → ')}</code>
+          <p>{report.summary}</p>
+          <small>
+            This verifies the local server. Check Copilot’s connection separately in VS Code.
+          </small>
+        </div>
+      )}
+      <hr />
+      <h3 className="row">
+        <CopilotIcon />
+        VS Code Chat
+      </h3>
+      <div className="command row apart">
+        <code>{lesson.command}</code>
+        <CopyButton compact label="Copy prompt" value={lesson.command} />
+      </div>
+      <small>
+        Optional for local practice. Copilot sends your prompt and selected context to its service.
+        See docs/copilot-lab.md for setup.
+      </small>
+    </section>
+  )
   return (
     <div className="stack">
       <div>
         <span className="eyebrow">Local challenge {number} of 3</span>
         <h1>{lesson.title}</h1>
       </div>
-      <section className="panel spaced">
-        <h2 className="row">
-          <lesson.icon />
-          Your task
-        </h2>
-        <p>{lesson.task}</p>
-        <ol>
-          {lesson.instructions.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ol>
-        <div className="row wrap">
-          {number === 1 && (
-            <button className="btn primary" onClick={check} disabled={running}>
-              {running ? <LoaderCircle className="spin" /> : <Play />}
-              {running
-                ? 'Calling MCP tools…'
-                : connection
-                  ? 'Run MCP check again'
-                  : 'Run MCP check'}
-            </button>
-          )}
-          {(number !== 1 || connection) && (
-            <a
-              className={'btn ' + (number !== 1 ? 'primary' : '')}
-              href={'#/' + (report ? 'investigations/' : 'issues/') + lesson.issue}
-            >
-              {report ? 'View report' : 'Open issue'} #{lesson.issue}
-              <ArrowRight />
-            </a>
-          )}
-        </div>
-        {error && (
-          <p className="red" role="alert">
-            {error}
-          </p>
-        )}
-        {number === 1 && connection && report && (
-          <div className="notice">
-            <h3 className="row green">
-              <CheckCircle2 />
-              Local MCP check passed
-            </h3>
-            <p>
-              {connection.server} · protocol {connection.protocol}
-            </p>
-            <code>{connection.tools.join(' → ')}</code>
-            <p>{report.summary}</p>
-            <small>
-              This verifies the local server. Check Copilot’s connection separately in VS Code.
-            </small>
-          </div>
-        )}
-        <hr />
-        <h3 className="row">
-          <CopilotIcon />
-          VS Code Chat
-        </h3>
-        <div className="command row apart">
-          <code>{lesson.command}</code>
-          <CopyButton compact label="Copy prompt" value={lesson.command} />
-        </div>
-        <small>
-          Optional for local practice. Copilot sends your prompt and selected context to its
-          service. See docs/copilot-lab.md for setup.
-        </small>
-      </section>
+      {number === 2 ? (
+        <>
+          <PromptPractice
+            instruction={progress.cartInstruction}
+            edit={editInstruction}
+            report={report}
+            record={saveReport}
+          />
+          <details className="panel desktopTips">
+            <summary>Optional VS Code instructions</summary>
+            {desktopTask}
+          </details>
+        </>
+      ) : (
+        desktopTask
+      )}
       <section className="panel spaced">
         <h2 className="row">
           <CircleHelp />
@@ -254,7 +271,9 @@ export function Lesson({ number, progress, solve, checked }: Props) {
           <p>
             {number === 1
               ? 'Run the local MCP check'
-              : 'Run the investigation for #' + lesson.issue}{' '}
+              : number === 2
+                ? 'Run the cart test'
+                : 'Run the investigation for #' + lesson.issue}{' '}
             to unlock this question.
           </p>
         ) : (

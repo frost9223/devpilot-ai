@@ -32,6 +32,16 @@ If the Copilot chat environment does not discover the editor config, use **Chat:
 
 [GitHub Skills counterpart · Customize Your GitHub Copilot Experience](https://github.com/skills/customize-your-github-copilot-experience)
 
+### On iPhone
+
+1. Open **Copilot challenges → Customize your Copilot prompt**. Tap **Copy starter**, then **Open Copilot**. Sign in if prompted. Paste the text into a new [GitHub Copilot chat](https://github.com/copilot) and send. Only the sample facts and your own edits are needed.
+2. Return to DevPilot. Under **Your instruction**, ask for a product table. Tap **Add a test** and review the **Full custom prompt**. Tap **Copy custom prompt** and send it in a separate new chat with the same model.
+3. Compare the replies. Did the second distinguish two product lines from five units? Did it include a test where counting rows gives a different answer from summing quantities? Use **Run cart test** to verify the example locally and answer the knowledge check.
+
+The copy buttons keep your data in your browser and clipboard. Pasting and sending in Copilot shares the prompt with GitHub. If you want to keep everything local, edit the prompt, inspect it and run the cart test without opening Copilot. You can save the edited example as `cart-review.prompt.md` from **Full custom prompt** for later use in VS Code.
+
+### In VS Code
+
 1. Run `/investigate 125` in a fresh chat. Keep the report.
 2. Read [the project instructions](../.github/copilot-instructions.md) and [the investigation prompt](../.github/prompts/investigate.prompt.md). Add this sentence to the **body** of the prompt, below its YAML header. If using plain chat, append it to your message instead.
 

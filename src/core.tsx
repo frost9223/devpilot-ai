@@ -44,6 +44,7 @@ export interface Progress {
   runs: Run[]
   drafts: Record<number, Draft>
   solved: number[]
+  cartInstruction?: string
   connection?: Evidence
 }
 export const empty: Progress = { runs: [], drafts: {}, solved: [] }
@@ -82,10 +83,12 @@ export function CopyButton({
   value,
   label = 'Copy',
   compact,
+  onBlocked,
 }: {
   value: string
   label?: string
   compact?: boolean
+  onBlocked?: () => void
 }) {
   const [status, setStatus] = useState('')
   useEffect(() => {
@@ -98,6 +101,7 @@ export function CopyButton({
       await navigator.clipboard.writeText(value)
       setStatus('Copied')
     } catch {
+      onBlocked?.()
       setStatus('Select text to copy')
     }
   }

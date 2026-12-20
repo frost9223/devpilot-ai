@@ -185,6 +185,8 @@ function App() {
           key={number}
           number={number}
           progress={progress}
+          editInstruction={(cartInstruction) => setProgress((p) => ({ ...p, cartInstruction }))}
+          saveReport={(report) => setProgress((p) => record(p, lessons[number - 1].issue, report))}
           solve={() =>
             setProgress((p) => ({ ...p, solved: Array.from(new Set([...p.solved, number])) }))
           }
@@ -369,8 +371,8 @@ function App() {
       {popup === 'settings' && (
         <Dialog title="Workspace settings" close={close}>
           <p>
-            DevPilot stores reports, drafts and practice progress in this browser. It runs Python
-            checks on the local checkout-demo examples.
+            DevPilot stores reports, drafts, prompt edits and practice progress in this browser. It
+            runs Python checks on the local checkout-demo examples.
           </p>
           <button className="choice row" onClick={() => go('guide')}>
             <BookOpen />
@@ -392,8 +394,8 @@ function App() {
       {popup === 'erase' && (
         <Dialog title="Erase local progress?" close={close}>
           <p>
-            This permanently removes saved drafts, reports and challenge progress from this browser.
-            Source files stay unchanged.
+            This permanently removes saved drafts, reports, prompt edits and challenge progress from
+            this browser. Source files stay unchanged.
           </p>
           <div className="row">
             <button
