@@ -1,0 +1,10 @@
+{
+  "servers": {
+    "devpilot-lab": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "devpilot_mcp"],
+      "cwd": "${workspaceFolder}"
+    }
+  }
+}
