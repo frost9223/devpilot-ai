@@ -56,12 +56,12 @@ The copy buttons keep your data in your browser and clipboard. Pasting and sendi
 
 1. Run `/investigate 118` with [DevPilot Triage](../.github/agents/triage.agent.md). Predict the shipping fee at $49.99, $50.00 and $50.01.
 2. Choose **Verify the candidate** if offered, or run **`/verify-fix 118`**. Alternatively, switch to [DevPilot Verifier](../.github/agents/verifier.agent.md) and ask it to independently investigate 118 and compare each original and candidate result against the shipping rule.
-3. Compare the evidence with [the candidate](../lab/candidates.py). The fee at exactly $50 should fall from $5 to $0. Confirm that the adjacent amounts still incur $5 and $0 respectively.
+3. Compare the [original example](../lab/store/shipping_before.py) with the [store implementation](../lab/store/shipping.py). The fee at exactly $50 should fall from $5 to $0. Confirm that the adjacent amounts still incur $5 and $0 respectively.
 
 **Evidence to keep.** Record the handoff, your verdict and one extra case outside the four examples. Test your prediction independently. For instance, the following command compares a $50.25 order in cents.
 
 ```sh
-python -c "from lab.store.shipping import shipping_fee; from lab import candidates; print(shipping_fee(5025), candidates.shipping_fee(5025))"
+python -c "from lab.store import shipping_before, shipping; print(shipping_before.shipping_fee(5025), shipping.shipping_fee(5025))"
 ```
 
 ## Check the evidence without Copilot

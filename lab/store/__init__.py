@@ -1,1 +1,1 @@
-"""Intentionally faulty checkout-demo functions for the DevPilot lab."""
+"""Checkout examples, including the pre-fix shipping function for replay."""

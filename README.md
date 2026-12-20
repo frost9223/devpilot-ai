@@ -50,7 +50,7 @@ For the Copilot portion, launch VS Code from the activated environment with `cod
 
 The application uses prepared examples and executes real local functions. It does not call an AI model directly, load live GitHub issues, run submitted code or publish changes. Copilot requires a separate sign-in and can send the prompt and selected context to its service. Dashboard practice is separate from official GitHub Skills exercises and certifications.
 
-Reports, quiz results and draft edits are stored in the current browser profile. **Settings → Reset workspace** removes them. Keep the original examples in `lab/store/` intact for replay. Apply downloaded patches only in a disposable copy.
+Reports, quiz results and draft edits are stored in the current browser profile. **Settings → Reset workspace** removes them. Issue #118 compares the pre-fix [shipping example](lab/store/shipping_before.py) with the [store implementation](lab/store/shipping.py). Its downloadable patch targets the example so you can replay the fix. Apply downloaded patches only in a disposable copy.
 
 ## Verify
 

@@ -14,7 +14,7 @@ from . import candidates
 from .store.cart import cart_count
 from .store.checkout import checkout_total
 from .store.search import search
-from .store.shipping import shipping_fee
+from .store.shipping_before import shipping_fee as original_shipping_fee
 
 _ROOT = Path(__file__).resolve().parents[1]
 
@@ -124,7 +124,7 @@ _ISSUES = (
         118, "Free shipping threshold is off by one",
         "An order of exactly $50 still incurs a $5 shipping charge. "
         "The free shipping offer starts at $50.",
-        "Medium", "bug", shipping_fee, candidates.shipping_fee,
+        "Medium", "bug", original_shipping_fee, candidates.shipping_fee,
         "The strict comparison excludes orders worth exactly 5,000 cents.",
         "Include the threshold by changing the comparison to greater than or equal.",
         "Include $50 orders in free shipping",

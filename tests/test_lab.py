@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest import TestCase
 
 from lab import candidates, investigate, list_issues
+from lab.store.shipping import shipping_fee
 
 
 class LabTests(TestCase):
@@ -56,16 +57,16 @@ class LabTests(TestCase):
                 investigate(unknown)
 
     def test_shipping_fee_one_cent_below_threshold(self):
-        self.assertEqual(candidates.shipping_fee(4999), 500)
+        self.assertEqual(shipping_fee(4999), 500)
 
     def test_shipping_is_free_at_threshold(self):
-        self.assertEqual(candidates.shipping_fee(5000), 0)
+        self.assertEqual(shipping_fee(5000), 0)
 
     def test_shipping_is_free_one_cent_above_threshold(self):
-        self.assertEqual(candidates.shipping_fee(5001), 0)
+        self.assertEqual(shipping_fee(5001), 0)
 
     def test_additional_candidate_boundaries(self):
         self.assertEqual(candidates.checkout_total(150, 1), 149)
         self.assertEqual(candidates.cart_count((0, 8, 2)), 10)
         self.assertEqual(candidates.search(("Straße", "Street"), "STRASSE"), ["Straße"])
-        self.assertEqual(candidates.shipping_fee(0), 500)
+        self.assertEqual(shipping_fee(0), 500)
