@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest import TestCase
 
 from lab import candidates, investigate, list_issues
+from lab.store.checkout import checkout_total as original_checkout_total
 from lab.store.shipping import shipping_fee
 from lab.store.shipping_before import shipping_fee as original_shipping_fee
 
@@ -76,6 +77,22 @@ class LabTests(TestCase):
             if before != after:
                 changes.append((cents, before, after))
         self.assertEqual(changes, [(5000, 500, 0)])
+
+    def test_coupon_applies_once_across_the_zero_floor(self):
+        """Compare 10,201 fictional subtotal/coupon pairs from $0 through $1."""
+        changed = 0
+        for subtotal in range(101):
+            for coupon in range(101):
+                before = original_checkout_total(subtotal, coupon)
+                after = candidates.checkout_total(subtotal, coupon)
+                case = f"subtotal={subtotal}, coupon={coupon} cents"
+                self.assertEqual(before, max(0, subtotal - 2 * coupon), case)
+                self.assertEqual(after, max(0, subtotal - coupon), case)
+                # Zero coupons and coupons covering the entire subtotal mask
+                # the replayed bug. Every nonzero partial coupon exposes it.
+                self.assertEqual(before != after, 0 < coupon < subtotal, case)
+                changed += before != after
+        self.assertEqual(changed, 4950)
 
     def test_additional_candidate_boundaries(self):
         self.assertEqual(candidates.checkout_total(150, 1), 149)
