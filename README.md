@@ -74,6 +74,14 @@ npm run test:e2e
 
 The [GitHub Actions workflow](.github/workflows/verify.yml) builds the frontend and runs the Python and Playwright suites. Playwright starts its own server on port 3277. Set `CHROMIUM_PATH` to use a specific Chromium installation.
 
+To run the same browser suite with six parallel workers on macOS or Linux, leave both ports 3277 and 3278 free and run the following command.
+
+```sh
+DEVPILOT_PARALLEL=1 npm run test:e2e
+```
+
+This mode gives the lessons their own local server on port 3278. The lesson and reset tests can then run their MCP checks concurrently without competing for the same server's single check slot. The default command and GitHub Actions keep their existing worker settings.
+
 For hot reload, start the Python server on port 3101 and run `npm run dev` in another terminal. Open [the development dashboard](http://127.0.0.1:5173/).
 
 Downloaded patches target the original examples. Apply them only in a disposable checkout. For issue #118 the patch targets `shipping_before.py`, since `shipping.py` already contains the fix.
