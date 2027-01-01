@@ -72,3 +72,46 @@ test('Ctrl+K searches the lab and Enter opens the matching issue', async ({ page
   await expect(page).toHaveURL(/#\/issues\/121$/)
   await expect(page.getByRole('heading', { name: 'Search is case sensitive' })).toBeVisible()
 })
+
+for (const [name, path, button] of [
+  ['investigation', '/#/issues/128', 'Run investigation'],
+  ['cart test', '/#/challenges/2', 'Run cart test'],
+  ['MCP check', '/#/challenges/1', 'Run MCP check'],
+] as const) {
+  test('reset discards late ' + name + ' results', async ({ page }) => {
+    const endpoint = name === 'MCP check' ? '/api/mcp/check' : name === 'cart test'
+      ? '/api/investigate/125'
+      : '/api/investigate/128'
+    let finish!: () => void
+    let reached!: () => void
+    const release = new Promise<void>((resolve) => { finish = resolve })
+    const responseReady = new Promise<void>((resolve) => { reached = resolve })
+    await page.route('**' + endpoint, async (route) => {
+      const response = await route.fetch()
+      reached()
+      await release
+      await route.fulfill({ response })
+    }, { times: 1 })
+
+    await page.goto(path)
+    await page.getByRole('button', { name: button, exact: true }).click()
+    await responseReady
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await page.getByRole('button', { name: 'Reset workspace' }).click()
+    await page.getByRole('button', { name: 'Erase local data' }).click()
+    await expect(page).toHaveURL(/#\/overview$/)
+
+    const arriving = page.waitForResponse((r) => r.url().endsWith(endpoint))
+    finish()
+    await (await arriving).finished()
+    // Let the returned JSON, React update and persistence effect settle before
+    // checking that the reset stayed effective.
+    await page.evaluate(() => new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+    }))
+    await expect(page).toHaveURL(/#\/overview$/)
+    await expect(page.getByRole('button', { name: 'Investigate', exact: true })).toHaveCount(4)
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('devpilot.workspace.1')!)))
+      .toEqual({ runs: [], drafts: {}, solved: [] })
+  })
+}
