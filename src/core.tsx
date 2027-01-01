@@ -46,14 +46,24 @@ export interface Progress {
   solved: number[]
   cartInstruction?: string
   connection?: Evidence
+  epoch?: string
 }
 export const empty: Progress = { runs: [], drafts: {}, solved: [] }
 export const storageKey = 'devpilot.workspace.1'
 
+export function readProgress(): Progress {
+  const raw = localStorage.getItem(storageKey)
+  try {
+    const data = JSON.parse(raw || 'null')
+    if (Array.isArray(data?.runs) && data.drafts && Array.isArray(data.solved)) return data
+  } catch {
+    // Invalid saved data is not a usable workspace.
+  }
+  return empty
+}
 export function loadProgress(): Progress {
   try {
-    const data = JSON.parse(localStorage.getItem(storageKey) || 'null')
-    if (Array.isArray(data?.runs) && data.drafts && Array.isArray(data.solved)) return data
+    return readProgress()
   } catch {
     /* Allow temporary sessions without storage access. */
   }

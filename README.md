@@ -36,7 +36,7 @@ python -m unittest discover -s tests -p test_lab.py -k shipping -v
 - **Model Context Protocol (MCP)** exposes three [read-only tools](devpilot_mcp.py) over standard input and output. The local check starts a separate server process and calls `list_issues`, `get_issue` and `investigate`.
 - **GitHub Copilot in VS Code** can use the same tools through optional [triage](.github/agents/triage.agent.md) and [verification](.github/agents/verifier.agent.md) agents. The [prompt files](.github/prompts) define repeatable requests for both roles.
 
-The sample issues and candidate fixes are prepared in advance. The dashboard works without an AI account or GitHub token. It runs only bundled functions, keeps drafts in your browser and leaves publishing to you. Copilot is optional and sends prompts and selected context to its service.
+The sample issues and candidate fixes are prepared in advance. The dashboard works without an AI account or GitHub token. It runs only bundled functions, keeps drafts in your browser and leaves publishing to you. Copilot is optional and sends prompts and selected context to its service. Open tabs share saved progress; ordinary sequential edits preserve other investigations and drafts. Reset applies to open tabs and invalidates their pending results. This is local browser storage, not a collaborative editing system; avoid editing the same draft simultaneously.
 
 ## Run the dashboard
 
