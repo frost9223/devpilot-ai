@@ -59,7 +59,9 @@ function App() {
   const [popup, setPopup] = useState<Popup>(null)
   const [collapsed, setCollapsed] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [error, setError] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [runError, setRunError] = useState('')
+  const error = loadError || runError
   const [temporary, setTemporary] = useState(false)
   const [busy, setBusy] = useState(false)
   // Any result begun before a workspace reset belongs to the erased session.
@@ -84,7 +86,7 @@ function App() {
     if (next.epoch !== latestProgress.current.epoch) {
       workspaceGeneration.current++
       setBusy(false)
-      setError('')
+      setRunError('')
       go('overview')
     }
     latestProgress.current = next
@@ -142,7 +144,7 @@ function App() {
     request<Issue[]>('issues', false)
       .then(setIssues)
       .catch(() =>
-        setError(
+        setLoadError(
           'Could not load the issue lab. Check that the local Python server is running, then refresh.',
         ),
       )
@@ -184,7 +186,7 @@ function App() {
   async function run(i: Issue) {
     const generation = workspaceGeneration.current
     setBusy(true)
-    setError('')
+    setRunError('')
     close()
     try {
       const report = await request<Report>('investigate/' + i.number)
@@ -193,7 +195,7 @@ function App() {
         go('investigations/' + i.number)
     } catch {
       if (generation === workspaceGeneration.current)
-        setError('Investigation failed. Check the local Python server and try again.')
+        setRunError('Investigation failed. Check the local Python server and try again.')
     } finally {
       if (generation === workspaceGeneration.current) setBusy(false)
     }
@@ -426,7 +428,7 @@ function App() {
             <div className="error row apart" role="alert">
               {error}
               {issues.length ? (
-                <button className="icon" onClick={() => setError('')} aria-label="Dismiss">
+                <button className="icon" onClick={() => setRunError('')} aria-label="Dismiss">
                   <X />
                 </button>
               ) : (
@@ -479,7 +481,7 @@ function App() {
               onClick={() => {
                 updateProgress(() => ({ ...empty, epoch: crypto.randomUUID() }), true)
                 setBusy(false)
-                setError('')
+                setRunError('')
                 go('overview')
               }}
             >
