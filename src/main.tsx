@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import {
   loadProgress,
+  readProgress,
   request,
   Dialog,
   empty,
@@ -52,6 +53,8 @@ function currentPath() {
 function App() {
   const [issues, setIssues] = useState<Issue[]>([])
   const [progress, setProgress] = useState(loadProgress)
+  const latestProgress = useRef(progress)
+  const storageFailed = useRef(false)
   const [path, setPath] = useState(currentPath)
   const [popup, setPopup] = useState<Popup>(null)
   const [collapsed, setCollapsed] = useState(false)
@@ -75,7 +78,67 @@ function App() {
     location.hash = '/' + url
   }
 
+  // Apply incoming snapshots without writing them back. A reset is a new
+  // workspace epoch, so any outstanding requests from an older tab expire.
+  function synchronize(next: Progress) {
+    if (next.epoch !== latestProgress.current.epoch) {
+      workspaceGeneration.current++
+      setBusy(false)
+      setError('')
+      go('overview')
+    }
+    latestProgress.current = next
+    setProgress(next)
+  }
+  function updateProgress(update: (p: Progress) => Progress, reset = false) {
+    let previous = latestProgress.current
+    if (!storageFailed.current) {
+      try {
+        const stored = readProgress()
+        if (stored.epoch !== previous.epoch && !reset) {
+          synchronize(stored)
+          return false
+        }
+        previous = stored
+      } catch {
+        storageFailed.current = true
+        setTemporary(true)
+      }
+    }
+    const next = update(previous)
+    if (reset) workspaceGeneration.current++
+    latestProgress.current = next
+    setProgress(next)
+    try {
+      if (!storageFailed.current) localStorage.setItem(storageKey, JSON.stringify(next))
+    } catch {
+      storageFailed.current = true
+      setTemporary(true)
+    }
+    return true
+  }
+
   useEffect(() => {
+    function changed(e: StorageEvent) {
+      if (e.key !== storageKey && e.key !== null) return
+      if (!storageFailed.current) {
+        try {
+          if (e.storageArea !== localStorage) return
+          synchronize(readProgress())
+        } catch {
+          storageFailed.current = true
+          setTemporary(true)
+        }
+      }
+    }
+    window.addEventListener('storage', changed)
+    // Catch changes made between the initial render and subscription.
+    try {
+      synchronize(readProgress())
+    } catch {
+      storageFailed.current = true
+      setTemporary(true)
+    }
     request<Issue[]>('issues', false)
       .then(setIssues)
       .catch(() =>
@@ -100,17 +163,11 @@ function App() {
     window.addEventListener('hashchange', route)
     window.addEventListener('keydown', key)
     return () => {
+      window.removeEventListener('storage', changed)
       window.removeEventListener('hashchange', route)
       window.removeEventListener('keydown', key)
     }
   }, [])
-  useEffect(() => {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(progress))
-    } catch {
-      setTemporary(true)
-    }
-  }, [progress])
   useEffect(() => {
     document.title = pages[page].name + ' · DevPilot AI'
   }, [page])
@@ -132,8 +189,8 @@ function App() {
     try {
       const report = await request<Report>('investigate/' + i.number)
       if (generation !== workspaceGeneration.current) return
-      setProgress((p) => record(p, i.number, report))
-      go('investigations/' + i.number)
+      if (updateProgress((p) => record(p, i.number, report)))
+        go('investigations/' + i.number)
     } catch {
       if (generation === workspaceGeneration.current)
         setError('Investigation failed. Check the local Python server and try again.')
@@ -191,17 +248,21 @@ function App() {
           key={number}
           number={number}
           progress={progress}
-          editInstruction={(cartInstruction) => setProgress((p) => ({ ...p, cartInstruction }))}
+          editInstruction={(cartInstruction) => {
+            if (renderGeneration === workspaceGeneration.current)
+              updateProgress((p) => ({ ...p, cartInstruction }))
+          }}
           saveReport={(report) => {
             if (renderGeneration === workspaceGeneration.current)
-              setProgress((p) => record(p, lessons[number - 1].issue, report))
+              updateProgress((p) => record(p, lessons[number - 1].issue, report))
           }}
-          solve={() =>
-            setProgress((p) => ({ ...p, solved: Array.from(new Set([...p.solved, number])) }))
-          }
+          solve={() => {
+            if (renderGeneration === workspaceGeneration.current)
+              updateProgress((p) => ({ ...p, solved: Array.from(new Set([...p.solved, number])) }))
+          }}
           checked={({ server, protocol, tools, report, issue }) => {
             if (renderGeneration === workspaceGeneration.current)
-              setProgress((p) => ({
+              updateProgress((p) => ({
                 ...record(p, issue.number, report),
                 connection: { server, protocol, tools },
               }))
@@ -219,12 +280,11 @@ function App() {
           go={go}
           run={run}
           createDraft={() => {
-            if (!saved) return
-            setProgress((p) => ({
+            if (!saved || renderGeneration !== workspaceGeneration.current) return
+            if (updateProgress((p) => ({
               ...p,
               drafts: { ...p.drafts, [number]: { title: saved.prTitle, body: saved.prBody } },
-            }))
-            go('drafts/' + number)
+            }))) go('drafts/' + number)
           }}
         />
       )
@@ -233,7 +293,13 @@ function App() {
         <Editor
           number={number}
           draft={draft}
-          save={(d) => setProgress((p) => ({ ...p, drafts: { ...p.drafts, [number]: d } }))}
+          save={(d) => {
+            if (renderGeneration === workspaceGeneration.current)
+              updateProgress((p) => ({
+                ...p,
+                drafts: { ...p.drafts, [number]: { ...p.drafts[number], ...d } },
+              }))
+          }}
         />
       )
     if (page === 'investigations' || page === 'drafts')
@@ -411,8 +477,7 @@ function App() {
             <button
               className="btn red"
               onClick={() => {
-                workspaceGeneration.current++
-                setProgress(empty)
+                updateProgress(() => ({ ...empty, epoch: crypto.randomUUID() }), true)
                 setBusy(false)
                 setError('')
                 go('overview')

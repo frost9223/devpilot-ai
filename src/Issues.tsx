@@ -477,7 +477,7 @@ export function Editor({
 }: {
   draft: Draft
   number: number
-  save: (d: Draft) => void
+  save: (d: Partial<Draft>) => void
 }) {
   const content = '# ' + draft.title + '\n\n' + draft.body + '\n'
   return (
@@ -500,14 +500,14 @@ export function Editor({
       <section className="panel spaced form">
         <label>
           Pull request title
-          <input value={draft.title} onChange={(e) => save({ ...draft, title: e.target.value })} />
+          <input value={draft.title} onChange={(e) => save({ title: e.target.value })} />
         </label>
         <label>
           Description
           <textarea
             rows={17}
             value={draft.body}
-            onChange={(e) => save({ ...draft, body: e.target.value })}
+            onChange={(e) => save({ body: e.target.value })}
           />
         </label>
         <div className="row apart wrap">

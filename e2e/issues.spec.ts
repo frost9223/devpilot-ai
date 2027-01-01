@@ -112,6 +112,62 @@ for (const [name, path, button] of [
     await expect(page).toHaveURL(/#\/overview$/)
     await expect(page.getByRole('button', { name: 'Investigate', exact: true })).toHaveCount(4)
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('devpilot.workspace.1')!)))
-      .toEqual({ runs: [], drafts: {}, solved: [] })
+      .toMatchObject({ runs: [], drafts: {}, solved: [], epoch: expect.any(String) })
   })
 }
+
+test('open tabs preserve independent saved investigations and drafts', async ({ page, context }) => {
+  const other = await context.newPage()
+  await other.goto('/#/issues/121')
+  await expect(other.getByRole('heading', { name: 'Search is case sensitive' })).toBeVisible()
+
+  await page.goto('/#/issues/128')
+  await page.getByRole('button', { name: 'Run investigation' }).click()
+  await page.getByRole('button', { name: 'Prepare PR draft' }).click()
+  await page.getByRole('textbox', { name: 'Pull request title' }).fill('Keep this fictional draft')
+
+  await other.getByRole('button', { name: 'Run investigation' }).click()
+  await expect(other).toHaveURL(/#\/investigations\/121$/)
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Pull request title' })).toHaveValue(
+    'Keep this fictional draft',
+  )
+  await page.goto('/#/investigations')
+  await expect(page.getByRole('button', { name: /Discount applied twice/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Search is case sensitive/ })).toBeVisible()
+})
+
+test('reset in another tab discards a delayed investigation', async ({ page, context }) => {
+  const other = await context.newPage()
+  await other.goto('/')
+  await expect(other.getByRole('heading', { name: /Issue queue/ })).toBeVisible()
+  let finish!: () => void
+  let reached!: () => void
+  const release = new Promise<void>((resolve) => { finish = resolve })
+  const responseReady = new Promise<void>((resolve) => { reached = resolve })
+  await page.route('**/api/investigate/128', async (route) => {
+    const response = await route.fetch()
+    reached()
+    await release
+    await route.fulfill({ response })
+  }, { times: 1 })
+
+  await page.goto('/#/issues/128')
+  await page.getByRole('button', { name: 'Run investigation' }).click()
+  await responseReady
+  await other.getByRole('button', { name: 'Settings' }).click()
+  await other.getByRole('button', { name: 'Reset workspace' }).click()
+  await other.getByRole('button', { name: 'Erase local data' }).click()
+  await expect(page).toHaveURL(/#\/overview$/)
+
+  const arriving = page.waitForResponse((r) => r.url().endsWith('/api/investigate/128'))
+  finish()
+  await (await arriving).finished()
+  await page.evaluate(() => new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+  }))
+  await expect(page).toHaveURL(/#\/overview$/)
+  await expect(page.getByRole('button', { name: 'Investigate', exact: true })).toHaveCount(4)
+  expect(await other.evaluate(() => JSON.parse(localStorage.getItem('devpilot.workspace.1')!)))
+    .toMatchObject({ runs: [], drafts: {}, solved: [], epoch: expect.any(String) })
+})
