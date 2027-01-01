@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   BookOpen,
@@ -59,6 +59,9 @@ function App() {
   const [error, setError] = useState('')
   const [temporary, setTemporary] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Any result begun before a workspace reset belongs to the erased session.
+  const workspaceGeneration = useRef(0)
+  const renderGeneration = workspaceGeneration.current
   const [slug, id] = path.split('/')
   const page: Page = Object.hasOwn(pages, slug) ? (slug as Page) : 'overview'
   const number = Number(id)
@@ -122,17 +125,20 @@ function App() {
     }
   }
   async function run(i: Issue) {
+    const generation = workspaceGeneration.current
     setBusy(true)
     setError('')
     close()
     try {
       const report = await request<Report>('investigate/' + i.number)
+      if (generation !== workspaceGeneration.current) return
       setProgress((p) => record(p, i.number, report))
       go('investigations/' + i.number)
     } catch {
-      setError('Investigation failed. Check the local Python server and try again.')
+      if (generation === workspaceGeneration.current)
+        setError('Investigation failed. Check the local Python server and try again.')
     } finally {
-      setBusy(false)
+      if (generation === workspaceGeneration.current) setBusy(false)
     }
   }
 
@@ -186,16 +192,20 @@ function App() {
           number={number}
           progress={progress}
           editInstruction={(cartInstruction) => setProgress((p) => ({ ...p, cartInstruction }))}
-          saveReport={(report) => setProgress((p) => record(p, lessons[number - 1].issue, report))}
+          saveReport={(report) => {
+            if (renderGeneration === workspaceGeneration.current)
+              setProgress((p) => record(p, lessons[number - 1].issue, report))
+          }}
           solve={() =>
             setProgress((p) => ({ ...p, solved: Array.from(new Set([...p.solved, number])) }))
           }
-          checked={({ server, protocol, tools, report, issue }) =>
-            setProgress((p) => ({
-              ...record(p, issue.number, report),
-              connection: { server, protocol, tools },
-            }))
-          }
+          checked={({ server, protocol, tools, report, issue }) => {
+            if (renderGeneration === workspaceGeneration.current)
+              setProgress((p) => ({
+                ...record(p, issue.number, report),
+                connection: { server, protocol, tools },
+              }))
+          }}
         />
       ) : (
         <Challenges progress={progress} />
@@ -401,7 +411,10 @@ function App() {
             <button
               className="btn red"
               onClick={() => {
+                workspaceGeneration.current++
                 setProgress(empty)
+                setBusy(false)
+                setError('')
                 go('overview')
               }}
             >
