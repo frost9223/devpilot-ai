@@ -115,3 +115,24 @@ for (const [name, path, button] of [
       .toEqual({ runs: [], drafts: {}, solved: [] })
   })
 }
+
+test('open tabs preserve independent saved investigations and drafts', async ({ page, context }) => {
+  const other = await context.newPage()
+  await other.goto('/#/issues/121')
+  await expect(other.getByRole('heading', { name: 'Search is case sensitive' })).toBeVisible()
+
+  await page.goto('/#/issues/128')
+  await page.getByRole('button', { name: 'Run investigation' }).click()
+  await page.getByRole('button', { name: 'Prepare PR draft' }).click()
+  await page.getByRole('textbox', { name: 'Pull request title' }).fill('Keep this fictional draft')
+
+  await other.getByRole('button', { name: 'Run investigation' }).click()
+  await expect(other).toHaveURL(/#\/investigations\/121$/)
+  await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Pull request title' })).toHaveValue(
+    'Keep this fictional draft',
+  )
+  await page.goto('/#/investigations')
+  await expect(page.getByRole('button', { name: /Discount applied twice/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Search is case sensitive/ })).toBeVisible()
+})
