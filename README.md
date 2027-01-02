@@ -74,6 +74,22 @@ npm run test:e2e
 
 The [GitHub Actions workflow](.github/workflows/verify.yml) builds the frontend and runs the Python and Playwright suites. Playwright starts its own server on port 3277. Set `CHROMIUM_PATH` to use a specific Chromium installation.
 
+### Reproduce the local replay coverage gate
+
+```sh
+python3 -I -S -B tests/lab_coverage.py
+```
+
+This runs the existing ten standard-library replay tests, measures executable-line coverage of eight explicit Python replay modules, and requires at least 99% for `lab/__init__.py` and 100% for the other seven. The baseline is 165 measured executable lines. CI records the revision and per-module measurements in the job summary. Line coverage is not branch coverage or repository-wide coverage; `lab/probe.py`, FastAPI, MCP subprocesses, TypeScript and the browser remain outside this metric and have their existing functional tests. Test results are for this fictional offline lab, not real merchant activity, connected client behavior or a production deployment.
+
+### Engineering boundaries and recovery
+
+The browser passes issue IDs and bounded fictional inputs to the loopback server. The server selects a bundled fixture, never arbitrary source paths or commands; the MCP process exposes read-only tools. Tests exercise unknown IDs, invalid inputs, busy/failed MCP checks, issue loading, reset and saved state. Browser storage is local to an origin and can be safely reset by the user. Do not enter merchant records, real secrets or unreviewed source. Copilot is an optional external service, not a prerequisite for the local lab.
+
+CI uses pinned checkout/setup action commits, read-only repository contents, explicit Python and Node versions, `npm ci`, backend test and frontend build/browser suites. The npm lock is committed; Python top-level versions are listed in requirements, but transitive resolution is not fully locked or hash-pinned. This does not establish dependency review, secret scanning/push protection, CodeQL entitlement/coverage or effective repository token policy. Review those independently before claiming them.
+
+No hosted deployment is performed by this workflow. For a rollback rehearsal, check out the last reviewed revision in a fresh disposable directory, install declared dependencies there, build and run the existing Python and Playwright suites, then verify the fictional checkout boundary and local reset. Stop the local server and withhold the changed revision if a check fails. Confirm source revision and test links before any later release; never use a successful build as proof of a production deployment.
+
 To run the same browser suite with six parallel workers on macOS or Linux, leave both ports 3277 and 3278 free and run the following command.
 
 ```sh

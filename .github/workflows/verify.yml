@@ -24,5 +24,12 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: python -m unittest discover -s tests -v
+      - name: Measure replay module coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf '## Offline replay coverage\n\nRevision: `%s`\n\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          python3 -I -S -B tests/lab_coverage.py | tee -a "$GITHUB_STEP_SUMMARY"
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
